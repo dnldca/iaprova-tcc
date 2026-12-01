@@ -596,50 +596,23 @@ with aba_rec:
 # ==============================================================================
 # ABA 3: DASHBOARD & BENCHMARK DSR
 # ==============================================================================
-with aba_dash:
-    st.subheader("Learning Analytics — Desempenho do Estudante")
+st.subheader("Benchmark Científico — Validação Cruzada 5-Fold (Gold Standard, N = 2.238)")
+df_bench_5fold = pd.DataFrame([
+    {"Modelo": "Baseline TF-IDF (Unigramas)", "Acurácia Global": "74,13% ± 1,31%", "Precisão Macro": "60,67% ± 3,72%", "Macro-F1": "63,79% ± 4,19%", "Acurácia Balanceada": "69,34% ± 4,91%"},
+    {"Modelo": "TF-IDF Avançado (N-gramas 1,2)", "Acurácia Global": "77,52% ± 1,89%", "Precisão Macro": "66,86% ± 4,44%", "Macro-F1": "68,29% ± 3,74%", "Acurácia Balanceada": "71,08% ± 3,60%"},
+    {"Modelo": "TF-IDF + Semi-Supervisionado (+6.558 PCI)", "Acurácia Global": "75,29% ± 1,29%", "Precisão Macro": "59,18% ± 3,32%", "Macro-F1": "63,49% ± 3,59%", "Acurácia Balanceada": "72,69% ± 5,47%"},
+])
+st.dataframe(df_bench_5fold, use_container_width=True, hide_index=True)
 
-    if st.session_state.logs:
-        df_l = pd.DataFrame(st.session_state.logs)
-        df_perf = calcular_perfil_estudante(st.session_state.logs)
-        avaliadas = df_perf[df_perf["Respondidas"] > 0]
-
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Questões Respondidas", len(df_l))
-        c2.metric("Acurácia Global", f"{df_l['acertou'].mean() * 100:.1f}%")
-        c3.metric("Áreas em Lacuna Crítica", int((avaliadas["Status Pedagógico"] == "Lacuna Crítica").sum()))
-        melhor_area = avaliadas.sort_values("Aproveitamento (%)", ascending=False).iloc[0]["Área"] if not avaliadas.empty else "-"
-        c4.metric("Maior Domínio Atual", melhor_area)
-
-        col_g1, col_g2 = st.columns([1.2, 1])
-        with col_g1:
-            st.markdown("**Aproveitamento por Área (%)**")
-            st.bar_chart(avaliadas.set_index("Área")[["Aproveitamento (%)"]])
-        with col_g2:
-            st.markdown("**Matriz de Priorização Pedagógica (Rastreável)**")
-            st.dataframe(
-                df_perf[["Área", "Respondidas", "Aproveitamento (%)", "Status Pedagógico", "Índice de Prioridade"]],
-                use_container_width=True,
-                hide_index=True,
-            )
-    else:
-        st.info("Responda ao menos uma questão nas abas 1 ou 2 para visualizar seu painel individual de Learning Analytics.")
-
-    st.divider()
-    st.subheader("Benchmark Científico do Projeto (Metodologia DSR — Gold Standard CFC)")
-    df_bench = pd.DataFrame([
-        {"Modelo Avaliado": "Transformer (BERTimbau — CFC)", "Acurácia (%)": 68.0, "Macro-F1 (%)": 45.0, "Acurácia Balanceada (%)": 56.5, "Custo de API": "Zero (Local)"},
-        {"Modelo Avaliado": "Baseline TF-IDF (CFC)", "Acurácia (%)": 73.0, "Macro-F1 (%)": 52.0, "Acurácia Balanceada (%)": 61.4, "Custo de API": "Zero (Local)"},
-        {"Modelo Avaliado": "TF-IDF Avançado N-gramas (CFC)", "Acurácia (%)": 75.0, "Macro-F1 (%)": 55.0, "Acurácia Balanceada (%)": 62.1, "Custo de API": "Zero (Local)"},
-        {"Modelo Avaliado": "LLM Few-Shot (Qwen / Groq)", "Acurácia (%)": 78.0, "Macro-F1 (%)": 76.0, "Acurácia Balanceada (%)": 75.6, "Custo de API": "API Externa"},
-        {"Modelo Avaliado": "TF-IDF + Expansão de Domínio (7.735 itens)", "Acurácia (%)": 79.0, "Macro-F1 (%)": 63.0, "Acurácia Balanceada (%)": 78.7, "Custo de API": "Zero (Local)"},
-        {"Modelo Avaliado": "LLM Zero-Shot (Qwen / Groq)", "Acurácia (%)": 81.0, "Macro-F1 (%)": 79.0, "Acurácia Balanceada (%)": 78.1, "Custo de API": "API Externa"},
-    ])
-    col_b1, col_b2 = st.columns([1.2, 1])
-    with col_b1:
-        st.dataframe(df_bench, use_container_width=True, hide_index=True)
-    with col_b2:
-        st.bar_chart(df_bench.set_index("Modelo Avaliado")[["Acurácia Balanceada (%)", "Macro-F1 (%)"]])
+st.subheader("Benchmark 100% Pareado — Modelos Locais vs. LLM Zero-Shot (Fold 1, N = 448)")
+df_bench_pareado = pd.DataFrame([
+    {"Modelo (Mesmo Fold 1)": "Baseline TF-IDF (Unigramas)", "Acurácia Global": "73,88%", "Precisão Macro": "56,27%", "Macro-F1": "60,10%", "Acurácia Balanceada": "66,73%"},
+    {"Modelo (Mesmo Fold 1)": "TF-IDF Avançado (N-gramas 1,2)", "Acurácia Global": "77,90%", "Precisão Macro": "63,90%", "Macro-F1": "65,37%", "Acurácia Balanceada": "67,59%"},
+    {"Modelo (Mesmo Fold 1)": "TF-IDF + Semi-Supervisionado (+6.558 PCI)", "Acurácia Global": "73,21%", "Precisão Macro": "53,54%", "Macro-F1": "57,49%", "Acurácia Balanceada": "64,70%"},
+    {"Modelo (Mesmo Fold 1)": "LLM Zero-Shot (qwen/qwen3.8-27b)", "Acurácia Global": "52,68%", "Precisão Macro": "48,17%", "Macro-F1": "50,47%", "Acurácia Balanceada": "60,80%"},
+])
+st.dataframe(df_bench_pareado, use_container_width=True, hide_index=True)
+st.caption("Protocolo DSR sem data leakage: base auxiliar PCI (+6.558 itens) utilizada estritamente no treinamento do modelo semi-supervisionado; avaliação realizada integralmente sobre o Gold Standard auditado e higienizado (N = 2.238).")
 
 
 # ==============================================================================
